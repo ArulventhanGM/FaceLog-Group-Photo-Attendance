@@ -46,16 +46,24 @@ export default function Recognition() {
       
       if (data.records) {
         // Prepare records with UI state
-        const formattedRecords = data.records.map((r, i) => ({
-          id: i,
-          name: r.Name,
-          originalName: r.Name,
-          time: r.Timestamp ? r.Timestamp.split(' ')[1] : '-', 
-          conf: parseFloat(r.Confidence_Percentage),
-          status: r.Status,
-          box: r.box, // [x1, y1, x2, y2]
-          isEditing: false
-        }));
+        const unknownTotal = data.records.filter((record) => record.Status === 'Unknown').length;
+        let unknownCount = 0;
+        const formattedRecords = data.records.map((r, i) => {
+          const unknownLabel = r.Status === 'Unknown'
+            ? unknownTotal > 1 ? `Unknown ${++unknownCount}` : 'Unknown'
+            : null;
+          return {
+            id: i,
+            name: r.Name,
+            displayName: unknownLabel || r.Name,
+            unknownLabel,
+            time: r.Timestamp ? r.Timestamp.split(' ')[1] : '-',
+            conf: parseFloat(r.Confidence_Percentage),
+            status: r.Status,
+            box: r.box, // [x1, y1, x2, y2]
+            isEditing: false
+          };
+        });
         setRecords(formattedRecords);
         
         // Progress through phases
@@ -94,7 +102,12 @@ export default function Recognition() {
   };
 
   const updateName = (id, newName) => {
-    setRecords(records.map(r => r.id === id ? { ...r, name: newName, status: newName !== 'Unknown' ? 'Present' : 'Unknown' } : r));
+    setRecords(records.map(r => r.id === id ? {
+      ...r,
+      name: newName,
+      displayName: newName === 'Unknown' ? r.unknownLabel || newName : newName,
+      status: newName !== 'Unknown' ? 'Present' : 'Unknown'
+    } : r));
   };
 
   const saveAttendance = async () => {
@@ -219,7 +232,7 @@ export default function Recognition() {
                             transition={{ delay: (records.length * 0.2) + (i * 0.3), duration: 0.5 }}
                           >
                             <div className={`px-2 py-1 text-xs font-bold rounded text-white ${r.name === 'Unknown' ? 'bg-red-500' : 'bg-green-500'}`}>
-                              {r.name}
+                              {r.displayName}
                             </div>
                           </motion.div>
                         )}
@@ -324,7 +337,7 @@ export default function Recognition() {
                                   onKeyDown={(e) => e.key === 'Enter' && toggleEdit(r.id)}
                                 />
                               ) : (
-                                <p className="font-bold text-lg tracking-wide">{r.name}</p>
+                                <p className="font-bold text-lg tracking-wide">{r.displayName}</p>
                               )}
                               
                               <div className="w-full bg-white/10 h-1.5 rounded-full mt-2 overflow-hidden max-w-[150px]">

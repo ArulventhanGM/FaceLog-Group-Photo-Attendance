@@ -4,7 +4,7 @@ FaceLog is an attendance system that detects and recognizes faces from a group p
 It includes:
 
 - **Flask backend** for student management, recognition, and attendance history APIs
-- **React + Vite frontend** for login, student registration, attendance scanning, and history view
+- **React + Vite frontend** for student registration, attendance scanning, and history view
 - **YOLO + DeepFace pipeline** for person detection and face recognition
 
 ## Project Structure
