@@ -1,20 +1,40 @@
 import React, { useState, useRef, useEffect } from 'react';
 import BorderGlow from '../components/BorderGlow';
 import { Camera, UserPlus, Trash2 } from 'lucide-react';
+import { apiUrl } from '../api';
 
 export default function Students() {
   const [students, setStudents] = useState([]);
+  const [backendStatus, setBackendStatus] = useState('checking');
+  const [storageWritable, setStorageWritable] = useState(null);
   const fileInputRef = useRef(null);
 
   // Load students from Backend CSV
   useEffect(() => {
     const fetchStudents = async () => {
-      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
       try {
-        const res = await fetch(`${apiUrl}/api/students`);
+        const healthResponse = await fetch(apiUrl('/api/health'));
+        let hasHealthDetails = false;
+        if (healthResponse.ok) {
+          const health = await healthResponse.json();
+          hasHealthDetails = true;
+          setStorageWritable(health.storage_writable);
+          setBackendStatus(health.status === 'ok' ? 'online' : 'degraded');
+        } else if (healthResponse.status !== 404) {
+          throw new Error(`Backend health check failed with HTTP ${healthResponse.status}`);
+        }
+
+        const res = await fetch(apiUrl('/api/students'));
+        if (!res.ok) {
+          throw new Error(`Could not load members (HTTP ${res.status})`);
+        }
         const data = await res.json();
         setStudents(data);
+        if (!hasHealthDetails) {
+          setBackendStatus('online');
+        }
       } catch (err) {
+        setBackendStatus('offline');
         console.error("Could not connect to backend", err);
       }
     };
@@ -22,12 +42,14 @@ export default function Students() {
   }, []);
 
   const handleDelete = async (idToRemove) => {
-    const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
     try {
-      await fetch(`${apiUrl}/api/students/${idToRemove}`, { method: 'DELETE' });
+      const res = await fetch(apiUrl(`/api/students/${idToRemove}`), { method: 'DELETE' });
+      if (!res.ok) {
+        throw new Error(`Delete failed with HTTP ${res.status}`);
+      }
       setStudents(students.filter(student => String(student.id) !== String(idToRemove)));
     } catch (err) {
-      alert("Failed to delete. Is the python backend server running?");
+      alert(`Failed to delete member: ${err.message}`);
     }
   };
 
@@ -45,21 +67,19 @@ export default function Students() {
       formData.append('image', file);
       formData.append('name', personName);
 
-      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
       try {
-        const res = await fetch(`${apiUrl}/api/students`, {
+        const res = await fetch(apiUrl('/api/students'), {
           method: 'POST',
           body: formData
         });
-        
-        if (res.ok) {
-          const newStudent = await res.json();
-          setStudents([...students, newStudent]);
-        } else {
-          alert('Failed to upload image via Backend API.');
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Backend returned HTTP ${res.status}`);
         }
+
+        setStudents(currentStudents => [...currentStudents, data]);
       } catch (err) {
-        alert("Could not connect! Please make sure you are running 'python backend.py' in a separate terminal.");
+        alert(`Could not register member: ${err.message}. Check the backend connection status and try again.`);
         console.error(err);
       }
       
@@ -73,6 +93,25 @@ export default function Students() {
         <div>
           <h2 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">Member Profiles</h2>
           <p className="text-base sm:text-lg text-gray-400">Manage registered faces for the AI to recognize.</p>
+          <p
+            role="status"
+            className={`mt-2 inline-flex items-center gap-2 text-sm ${
+              backendStatus === 'online' ? 'text-green-400' :
+              backendStatus === 'degraded' ? 'text-amber-300' :
+              backendStatus === 'offline' ? 'text-red-400' : 'text-gray-400'
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${
+              backendStatus === 'online' ? 'bg-green-400' :
+              backendStatus === 'degraded' ? 'bg-amber-300' :
+              backendStatus === 'offline' ? 'bg-red-400' : 'bg-gray-400 animate-pulse'
+            }`} />
+            {backendStatus === 'online' && storageWritable === true ? 'Backend online — storage writable' :
+             backendStatus === 'online' ? 'Backend online' :
+             backendStatus === 'degraded' ? 'Backend online — storage unavailable' :
+             backendStatus === 'offline' ? 'Backend unreachable — check API URL or server status' :
+             'Checking backend connection…'}
+          </p>
         </div>
         
         <button 
@@ -103,7 +142,7 @@ export default function Students() {
             <div className="p-6 h-[300px] flex flex-col items-center text-center bg-[#060010] rounded-[24px]">
               <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-white/10 mb-4 shadow-xl shrink-0 bg-gray-900">
                 <img 
-                  src={`${import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + ''}/api/images/${student.image_filename}`} 
+                  src={apiUrl(`/api/images/${encodeURIComponent(student.image_filename)}`)}
                   alt={student.name} 
                   className="w-full h-full object-cover" 
                   onError={(e) => { e.target.src = "https://i.pravatar.cc/150?u=placeholder" }}

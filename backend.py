@@ -28,6 +28,20 @@ if not os.path.exists(STUDENTS_CSV):
         writer = csv.writer(f)
         writer.writerow(["id", "name", "image_filename"])
 
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    csv_directory = os.path.dirname(os.path.abspath(STUDENTS_CSV))
+    storage_writable = (
+        os.access(FACES_DIR, os.W_OK)
+        and os.access(csv_directory, os.W_OK)
+        and (not os.path.exists(STUDENTS_CSV) or os.access(STUDENTS_CSV, os.W_OK))
+    )
+    return jsonify({
+        "status": "ok" if storage_writable else "degraded",
+        "storage_writable": storage_writable,
+        "yolo_model_loaded": yolo_model is not None
+    })
+
 @app.route('/api/students', methods=['GET'])
 def get_students():
     students = []

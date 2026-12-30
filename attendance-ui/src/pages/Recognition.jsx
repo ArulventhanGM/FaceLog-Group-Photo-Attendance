@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import BorderGlow from '../components/BorderGlow';
 import { Upload, Users, CheckCircle, Clock, ScanFace, X, Edit2, Trash2, Save, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { apiUrl } from '../api';
 
 export default function Recognition() {
   const [fileObject, setFileObject] = useState(null);
@@ -38,8 +39,7 @@ export default function Recognition() {
     formData.append('image', fileObject);
     
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
-      const res = await fetch(`${apiUrl}/api/recognize`, {
+      const res = await fetch(apiUrl('/api/recognize'), {
         method: 'POST',
         body: formData
       });
@@ -113,8 +113,7 @@ export default function Recognition() {
 
   const saveAttendance = async () => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
-      const res = await fetch(`${apiUrl}/api/attendance/save`, {
+      const res = await fetch(apiUrl('/api/attendance/save'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 

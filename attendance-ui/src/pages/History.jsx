@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import BorderGlow from '../components/BorderGlow';
 import { Download, Calendar, Filter } from 'lucide-react';
+import { apiUrl } from '../api';
 
 export default function History() {
   const [records, setRecords] = useState([]);
@@ -11,8 +12,7 @@ export default function History() {
 
   const fetchHistory = async () => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '';
-      const res = await fetch(`${apiUrl}/api/history`);
+      const res = await fetch(apiUrl('/api/history'));
       if (res.ok) {
         const data = await res.json();
         setRecords(data);

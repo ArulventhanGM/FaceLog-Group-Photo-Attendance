@@ -7,6 +7,10 @@ It includes:
 - **React + Vite frontend** for student registration, attendance scanning, and history view
 - **YOLO + DeepFace pipeline** for person detection and face recognition
 
+The deployed frontend connects to the Hugging Face backend at
+`https://arulventhangm-attendance-backend.hf.space` by default. For another backend,
+set `VITE_API_URL` in the frontend deployment environment and rebuild the frontend.
+
 ## Project Structure
 
 ```text
@@ -78,6 +82,7 @@ From `attendance-ui/`:
 
 Main endpoints from `backend.py`:
 
+- `GET /api/health` - report API and local storage availability
 - `GET /api/students` - list students
 - `POST /api/students` - add student with image
 - `DELETE /api/students/<student_id>` - remove student
