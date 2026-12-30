@@ -69,10 +69,10 @@ export default function Students() {
 
   return (
     <div className="w-full max-w-6xl">
-      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 mt-6 gap-6 md:gap-0">
+      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 mt-3 sm:mt-6 gap-5 md:gap-0">
         <div>
-          <h2 className="text-4xl font-extrabold mb-3 text-white">Member Profiles</h2>
-          <p className="text-gray-400 text-lg">Manage registered faces for the AI to recognize.</p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">Member Profiles</h2>
+          <p className="text-base sm:text-lg text-gray-400">Manage registered faces for the AI to recognize.</p>
         </div>
         
         <button 
@@ -91,7 +91,7 @@ export default function Students() {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
         {students.map((student) => (
           <BorderGlow 
             key={student.id} 

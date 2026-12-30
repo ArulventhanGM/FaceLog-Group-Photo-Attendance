@@ -38,19 +38,19 @@ export default function History() {
 
   return (
     <div className="w-full max-w-6xl">
-      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 mt-6 gap-6 md:gap-0">
+      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 mt-3 sm:mt-6 gap-5 md:gap-0">
         <div>
-          <h2 className="text-4xl font-extrabold mb-3 text-white">Attendance Logs</h2>
-          <p className="text-gray-400 text-lg">View historical data and export to CSV.</p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">Attendance Logs</h2>
+          <p className="text-base sm:text-lg text-gray-400">View historical data and export to CSV.</p>
         </div>
         
-        <div className="flex gap-4">
-          <button className="flex items-center gap-2 bg-[#1a1025] hover:bg-white/10 border border-white/10 text-white px-5 py-3 rounded-full font-semibold transition-all">
+        <div className="flex flex-wrap gap-3 sm:gap-4">
+          <button className="flex items-center gap-2 bg-[#1a1025] hover:bg-white/10 border border-white/10 text-white px-4 sm:px-5 py-3 rounded-full font-semibold transition-all">
             <Filter size={18} /> Filter
           </button>
           <button 
             onClick={exportCSV}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#c084fc] to-[#38bdf8] hover:from-[#c084fc] hover:to-[#5eead4] text-white px-6 py-3 rounded-full font-bold shadow-[0_0_20px_rgba(192,132,252,0.4)] hover:shadow-[0_0_30px_rgba(192,132,252,0.6)] transition-all transform hover:-translate-y-1">
+            className="flex items-center gap-2 bg-gradient-to-r from-[#c084fc] to-[#38bdf8] hover:from-[#c084fc] hover:to-[#5eead4] text-white px-4 sm:px-6 py-3 rounded-full font-bold shadow-[0_0_20px_rgba(192,132,252,0.4)] hover:shadow-[0_0_30px_rgba(192,132,252,0.6)] transition-all transform hover:-translate-y-1">
             <Download size={20} /> Export CSV
           </button>
         </div>

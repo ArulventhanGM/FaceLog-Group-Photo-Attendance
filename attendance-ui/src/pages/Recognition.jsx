@@ -12,6 +12,7 @@ export default function Recognition() {
   const [records, setRecords] = useState([]);
   const [imageSize, setImageSize] = useState({ w: 1, h: 1 });
   const imgRef = useRef(null);
+  const hasReviewResults = phase === 'review' || phase === 'saved';
 
   const handleUpload = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -149,21 +150,21 @@ export default function Recognition() {
 
   return (
     <div className="w-full flex flex-col items-center animate-in fade-in zoom-in duration-500 pb-20">
-      <header className="mb-10 text-center mt-6">
-        <h2 className="text-4xl font-extrabold mb-3 text-white drop-shadow-md">Scan & Recognize</h2>
-        <p className="text-gray-400">Upload a group photo to automatically mark attendance.</p>
+      <header className="mb-6 sm:mb-10 text-center mt-3 sm:mt-6 px-2">
+        <h2 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white drop-shadow-md">Scan & Recognize</h2>
+        <p className="text-sm sm:text-base text-gray-400">Upload a group photo to automatically mark attendance.</p>
       </header>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 w-full max-w-7xl z-10">
+      <div className={`grid grid-cols-1 gap-5 sm:gap-8 xl:gap-10 w-full z-10 ${hasReviewResults ? 'xl:grid-cols-2 max-w-7xl' : 'max-w-3xl'}`}>
         
         {/* Upload & Image Preview Section */}
         <BorderGlow glowColor="280 100 70" colors={['#c084fc', '#f472b6', '#38bdf8']} borderRadius={28}>
-          <div className="p-8 h-[600px] flex flex-col items-center justify-center text-center relative group w-full">
+          <div className="p-4 sm:p-6 lg:p-8 h-[min(600px,75vh)] min-h-[360px] flex flex-col items-center justify-center text-center relative group w-full">
             
             {filePreview ? (
               <div className="flex flex-col items-center w-full h-full relative">
                 
-                <div className="relative w-full h-[85%] rounded-2xl overflow-hidden shadow-2xl mb-4 border border-white/10 flex items-center justify-center bg-black/40">
+                <div className="relative w-full h-[85%] rounded-2xl overflow-hidden shadow-2xl mb-3 sm:mb-4 border border-white/10 flex items-center justify-center bg-black/40">
                   <motion.img 
                     ref={imgRef}
                     onLoad={handleImageLoad}
@@ -275,12 +276,12 @@ export default function Recognition() {
                 {phase === 'review' && <p className="text-green-400 font-mono mt-4 font-bold">Analysis Complete. Please Review.</p>}
               </div>
             ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center w-full h-full border-[3px] border-dashed border-white/10 hover:border-[#c084fc]/60 rounded-2xl transition-all duration-500 hover:bg-white/[0.02]">
-                <div className="bg-gradient-to-tr from-[#c084fc] to-[#38bdf8] p-6 rounded-full mb-8 shadow-[0_0_40px_rgba(192,132,252,0.4)] group-hover:scale-110 transition-transform duration-500">
-                  <Upload size={40} color="#fff" />
+              <label className="cursor-pointer flex flex-col items-center justify-center w-full h-full px-3 border-[3px] border-dashed border-white/10 hover:border-[#c084fc]/60 rounded-2xl transition-all duration-500 hover:bg-white/[0.02]">
+                <div className="bg-gradient-to-tr from-[#c084fc] to-[#38bdf8] p-5 sm:p-6 rounded-full mb-5 sm:mb-8 shadow-[0_0_40px_rgba(192,132,252,0.4)] group-hover:scale-110 transition-transform duration-500">
+                  <Upload size={32} className="sm:w-10 sm:h-10 text-white" />
                 </div>
-                <h3 className="text-3xl font-semibold mb-3">Upload Group Photo</h3>
-                <p className="text-gray-400 text-base">Drag and drop or click to browse</p>
+                <h3 className="text-2xl sm:text-3xl font-semibold mb-3">Upload Group Photo</h3>
+                <p className="text-sm sm:text-base text-gray-400">Drag and drop or click to browse</p>
                 <input type="file" className="hidden" accept="image/*" onChange={handleUpload} />
               </label>
             )}
@@ -297,14 +298,14 @@ export default function Recognition() {
               className="w-full"
             >
               <BorderGlow glowColor="190 100 70" colors={['#38bdf8', '#c084fc', '#f472b6']} borderRadius={28}>
-                <div className="p-8 h-[600px] flex flex-col w-full relative">
+                <div className="p-4 sm:p-6 lg:p-8 h-[min(600px,75vh)] min-h-[400px] flex flex-col w-full relative">
                   
-                  <div className="flex items-center justify-between mb-6 border-b border-white/10 pb-5">
-                    <h2 className="text-3xl font-bold flex items-center gap-3">
-                      <span className="bg-[#1a1025] p-2.5 rounded-xl shadow-lg border border-white/5"><CheckCircle size={28} className="text-[#38bdf8]" /></span>
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6 border-b border-white/10 pb-4 sm:pb-5">
+                    <h2 className="text-2xl sm:text-3xl font-bold flex items-center gap-2 sm:gap-3">
+                      <span className="bg-[#1a1025] p-2 sm:p-2.5 rounded-xl shadow-lg border border-white/5"><CheckCircle size={24} className="text-[#38bdf8]" /></span>
                       Live Roster
                     </h2>
-                    <div className="bg-gradient-to-r from-[#1a1025] to-[#251030] px-6 py-3 rounded-full border border-purple-500/20 flex items-center gap-3 text-base font-bold shadow-lg">
+                    <div className="bg-gradient-to-r from-[#1a1025] to-[#251030] px-3 sm:px-6 py-2 sm:py-3 rounded-full border border-purple-500/20 flex items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold shadow-lg">
                       <Users size={18} className="text-[#f472b6]" />
                       {records.length} Detected
                     </div>
@@ -319,9 +320,9 @@ export default function Recognition() {
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -20 }}
                           transition={{ delay: i * 0.1 }}
-                          className={`flex items-center justify-between bg-white/[0.02] border border-white/5 p-4 rounded-2xl hover:bg-white/[0.06] hover:border-purple-500/40 transition-all duration-300 shadow-md group ${r.name === 'Unknown' ? 'border-red-500/30 bg-red-500/5' : ''}`}
+                          className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/[0.02] border border-white/5 p-3 sm:p-4 rounded-2xl hover:bg-white/[0.06] hover:border-purple-500/40 transition-all duration-300 shadow-md group ${r.name === 'Unknown' ? 'border-red-500/30 bg-red-500/5' : ''}`}
                         >
-                          <div className="flex items-center gap-4 flex-1">
+                          <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                              <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-lg ${r.name === 'Unknown' ? 'bg-red-500/20 text-red-400' : 'bg-gradient-to-tr from-[#38bdf8] to-[#c084fc] text-white'}`}>
                               {r.name === 'Unknown' ? '?' : r.name.charAt(0)}
                             </div>
@@ -351,14 +352,14 @@ export default function Recognition() {
                             </div>
                           </div>
                           
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
                             <div className="text-right">
                               <p className={`text-sm font-mono font-bold mb-1 ${r.name === 'Unknown' ? 'text-red-400' : 'text-[#f472b6]'}`}>{r.conf}% Match</p>
                             </div>
                             
                             {/* Action Buttons */}
                             {phase === 'review' && (
-                              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => toggleEdit(r.id)} className="p-2 bg-blue-500/10 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors">
                                   <Edit2 size={16} />
                                 </button>
@@ -374,7 +375,7 @@ export default function Recognition() {
                   </div>
 
                   {/* Footer Actions (Absolute positioned at bottom of card) */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#060010] to-transparent border-t border-white/5 flex gap-4">
+                  <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-6 bg-gradient-to-t from-[#060010] to-transparent border-t border-white/5 flex gap-3 sm:gap-4">
                     {phase === 'review' ? (
                       <motion.button 
                         whileHover={{ scale: 1.02 }}
